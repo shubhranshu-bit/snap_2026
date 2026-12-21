@@ -25,7 +25,7 @@
   function loadMock(id) {
     return new Promise((res, rej) => {
       if (window.MOCKS[id]) return res(window.MOCKS[id]);
-      const s = document.createElement('script'); s.src = 'data/mock' + id + '.js?v=5';
+      const s = document.createElement('script'); s.src = 'data/mock' + id + '.js?v=6';
       s.onload = () => window.MOCKS[id] ? res(window.MOCKS[id]) : rej(new Error('Mock not found'));
       s.onerror = () => { s.remove(); rej(new Error('Could not load mock ' + id + '. Check your connection and try again.')); }; document.head.appendChild(s);
     });
@@ -67,7 +67,7 @@
         status = `<span class="score">${last.score.toFixed(2)} / 60</span> <span class="muted small">· ${at.length} attempt${at.length > 1 ? 's' : ''}</span>`;
         btns = `<a class="btn ghost" href="#/result/${i}/${at.length - 1}">Analysis</a><a class="btn ghost" href="#/solutions/${i}/${at.length - 1}">Solutions</a><a class="btn" href="#/instructions/${i}">Retake</a>`;
       }
-      cards.push(`<div class="mock"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Full Mock ${i}</h3><span class="muted small">60 Qs · 60 min</span></div>
+      cards.push(`<div class="mock"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Full Mock ${i}</h3><span class="muted small">${i >= 3 ? '<span class="pill" style="background:#fde8e1;color:#a8391a;margin-right:6px">Harder level</span>' : ''}60 Qs · 60 min</span></div>
         <div class="meta">GE 10 · QA-DI-DS 20 · ALR 20 · EMV 10</div><div>${status}</div><div class="row">${btns}</div></div>`);
     }
     $app.innerHTML = nav() + `
