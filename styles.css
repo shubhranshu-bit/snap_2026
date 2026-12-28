@@ -182,3 +182,10 @@ table.tbl td:first-child,table.tbl th:first-child{text-align:left}
   .ex-q{padding:14px}
   .hero h1{font-size:1.7rem}
 }
+
+.pyq{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pyq b{font-family:var(--head);color:var(--brand2)}
+.pyq span{font-size:.88rem;color:var(--muted)}
+.grid2>.card{min-width:0;overflow-x:auto}
+.navgrid{grid-template-columns:repeat(auto-fill,40px)!important}
+@media(max-width:560px){.nav .navlink{white-space:nowrap;font-size:.86rem;margin-left:10px}.nav .logo{font-size:1rem;white-space:nowrap}}
