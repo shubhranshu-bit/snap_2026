@@ -6,7 +6,7 @@
   const N_MOCKS = 10;
   const LET = ['A', 'B', 'C', 'D', 'E'];
   /* XAT previous-year papers use ids 101+ and their own pattern */
-  const N_XAT = 2;
+  const N_XAT = 7;
   const XAT_MIN = { VALR: 55, DM: 45, QADI: 70 };                       // practice mode split of the 170 minutes
   const XAT_GOOD = { VALR: 14.5, DM: 13.5, QADI: 17.5 };                // XAT 2026 good-attempt midpoints (MBAUniverse analysis)
   const isX = id => +id > 100;
@@ -36,7 +36,7 @@
   function loadMock(id) {
     return new Promise((res, rej) => {
       if (window.MOCKS[id]) return res(window.MOCKS[id]);
-      const s = document.createElement('script'); s.src = 'data/mock' + id + '.js?v=7';
+      const s = document.createElement('script'); s.src = 'data/mock' + id + '.js?v=8';
       s.onload = () => window.MOCKS[id] ? res(window.MOCKS[id]) : rej(new Error('Mock not found'));
       s.onerror = () => { s.remove(); rej(new Error('Could not load mock ' + id + '. Check your connection and try again.')); }; document.head.appendChild(s);
     });
@@ -94,7 +94,7 @@
         <div class="meta">Verbal 26 · Decision Making 21 · Quant &amp; DI 28</div><div>${status}</div><div class="row">${btns}</div></div>`);
     }
     const xatBlock = `<div class="section-title"><h2>XAT previous-year questions</h2><span class="muted small">XAT 2020–2026, mixed</span></div>
-      <p class="small muted" style="margin:-4px 0 12px">Seven years of XAT combined into two full papers. After you submit, every solution names the year it comes from, and the analysis shows how you did on each year's questions. Quant problems are past ones in new words. Passages and caselets are newly written on the same themes and dilemmas.</p>
+      <p class="small muted" style="margin:-4px 0 12px">Seven years of XAT Part 1 (2020 to 2026) shuffled into seven full papers of equal difficulty: 525 questions, 75 for each year. After you submit, every solution names the year it comes from, and the analysis shows how you did on each year's questions. Most Quant problems are past ones in new words. Chart-based DI sets, passages and caselets are newly written on the same themes, and each solution tells you which kind it is.</p>
       <div class="mockgrid">${xc.join('')}</div>`;
     $app.innerHTML = nav() + `<div class="wrap" style="padding-bottom:26px">${xatBlock}</div>
     <section class="hero"><div class="wrap">
