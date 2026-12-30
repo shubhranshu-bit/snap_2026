@@ -96,7 +96,8 @@ input[type=text]{font:inherit;padding:10px 12px;border:1.5px solid var(--line);b
 .marks{font-size:.82rem;color:var(--muted);font-weight:600}
 .dir{background:#f6f8fb;border:1px solid var(--line);border-left:4px solid var(--brand2);border-radius:8px;padding:12px 16px;margin-bottom:14px;max-height:46vh;overflow:auto;font-family:var(--serif);font-size:1rem;white-space:pre-line}
 .dir b{font-family:var(--sans)}
-.dir img{max-width:100%;height:auto;display:block;margin:8px 0;background:#fff}
+.dir:has(img){max-height:64vh}
+.dir img{max-width:100%;max-height:44vh;width:auto;height:auto;display:block;margin:8px 0;background:#fff}
 table.data{border-collapse:collapse;margin:8px 0;font-family:var(--sans);font-size:.92rem;background:#fff}
 table.data td,table.data th{border:1px solid #c8d1db;padding:5px 12px;text-align:center}
 table.data th{background:var(--brand);color:#fff}

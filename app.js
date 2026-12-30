@@ -9,11 +9,13 @@
   const N_XAT = 7;
   const XAT_MIN = { VALR: 55, DM: 45, QADI: 70 };                       // practice mode split of the 170 minutes
   const XAT_GOOD = { VALR: 14.5, DM: 13.5, QADI: 17.5 };                // XAT 2026 good-attempt midpoints (MBAUniverse analysis)
-  const isX = id => +id > 100;
-  const validId = id => (id >= 1 && id <= N_MOCKS) || (id > 100 && id <= 100 + N_XAT);
-  const nameOf = id => isX(id) ? 'XAT PYQ Paper ' + (id - 100) : 'Full Mock ' + id;
-  const maxOf = id => isX(id) ? 75 : 60;
-  const totalMs = id => (isX(id) ? 170 : 60) * 60000;
+  const N_QS = 3, QS_MIN = 60;                                          // XAT Quant sectionals use ids 201+
+  const isQ = id => +id > 200;
+  const isX = id => +id > 100 && +id <= 200;
+  const validId = id => (id >= 1 && id <= N_MOCKS) || (id > 100 && id <= 100 + N_XAT) || (id > 200 && id <= 200 + N_QS);
+  const nameOf = id => isQ(id) ? 'XAT Quant Sectional ' + (id - 200) : isX(id) ? 'XAT PYQ Paper ' + (id - 100) : 'Full Mock ' + id;
+  const maxOf = id => isQ(id) ? 28 : isX(id) ? 75 : 60;
+  const totalMs = id => (isQ(id) ? QS_MIN : isX(id) ? 170 : 60) * 60000;
   const secMin = id => isX(id) ? XAT_MIN : SECTIONAL_MIN;
   const TAB = { GE: 'General English', QA: 'Quant, DI & DS', ALR: 'Logical Reasoning', EMV: 'EMV', VALR: 'Verbal & Logical', DM: 'Decision Making', QADI: 'Quant & DI' };
   
@@ -65,7 +67,7 @@
     return `<div class="nav"><div class="wrap"><a class="logo" href="#/">MBA<span>·</span>Mock Series</a>
       <div><a class="navlink" href="#/">All mocks</a><a class="navlink" href="#/dashboard">My performance</a></div></div></div>`;
   }
-  const foot = () => `<footer class="wrap">Independent practice mocks built on the SNAP 2026 pattern and the difficulty trends reported after Test 1 (13 Dec) and Test 2 (19 Dec). XAT PYQ papers are rewritten from XAT 2020–2026 and are not official XLRI papers. Not affiliated with Symbiosis International (Deemed University) or XLRI. Your attempts are saved only in this browser.</footer>`;
+  const foot = () => `<footer class="wrap">Independent practice mocks built on the SNAP 2026 pattern and the difficulty trends reported after Test 1 (13 Dec) and Test 2 (19 Dec). XAT PYQ papers are rewritten from XAT 2020–2026, and the XAT Quant sectionals are newly written; neither are official XLRI papers. Not affiliated with Symbiosis International (Deemed University) or XLRI. Your attempts are saved only in this browser.</footer>`;
 
   /* ---------------- home ---------------- */
   function home() {
@@ -93,7 +95,22 @@
       xc.push(`<div class="mock"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${nameOf(i)}</h3><span class="muted small">75 Qs · 170 min</span></div>
         <div class="meta">Verbal 26 · Decision Making 21 · Quant &amp; DI 28</div><div>${status}</div><div class="row">${btns}</div></div>`);
     }
-    const xatBlock = `<div class="section-title"><h2>XAT previous-year questions</h2><span class="muted small">XAT 2020–2026, mixed</span></div>
+    const qc = [];
+    for (let i = 201; i <= 200 + N_QS; i++) {
+      const at = attemptsOf(i), live = LS.get(liveKey(i), null), last = at[at.length - 1];
+      let status = '<span class="pill">Not attempted</span>', btns = `<a class="btn" href="#/instructions/${i}">Start sectional</a>`;
+      if (live) { status = '<span class="pill" style="background:#fff4e0;color:#8a5a10">In progress</span>'; btns = `<a class="btn accent" href="#/test/${i}">Resume</a>`; }
+      else if (last) {
+        status = `<span class="score">${last.score.toFixed(2)} / 28</span> <span class="muted small">· ${at.length} attempt${at.length > 1 ? 's' : ''}</span>`;
+        btns = `<a class="btn ghost" href="#/result/${i}/${at.length - 1}">Analysis</a><a class="btn ghost" href="#/solutions/${i}/${at.length - 1}">Solutions</a><a class="btn" href="#/instructions/${i}">Retake</a>`;
+      }
+      qc.push(`<div class="mock"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>${nameOf(i)}</h3><span class="muted small">28 Qs · ${QS_MIN} min</span></div>
+        <div class="meta">Quant 19 · Data Interpretation 9 (3 sets)</div><div>${status}</div><div class="row">${btns}</div></div>`);
+    }
+    const qsBlock = `<div class="section-title"><h2>XAT Quant sectionals</h2><span class="muted small">New questions, XAT level</span></div>
+      <p class="small muted" style="margin:-4px 0 12px">Three timed tests of only the Quant &amp; DI section, with 28 questions each. All 84 questions are newly written and do not repeat the previous-year papers below. XAT has no separate time for this section; ${QS_MIN} minutes is a practice target that leaves you 110 for the rest of Part 1.</p>
+      <div class="mockgrid">${qc.join('')}</div>`;
+    const xatBlock = qsBlock + `<div class="section-title"><h2>XAT previous-year questions</h2><span class="muted small">XAT 2020–2026, mixed</span></div>
       <p class="small muted" style="margin:-4px 0 12px">Seven years of XAT Part 1 (2020 to 2026) shuffled into seven full papers of equal difficulty: 525 questions, 75 for each year. After you submit, every solution names the year it comes from, and the analysis shows how you did on each year's questions. Most Quant problems are past ones in new words. Chart-based DI sets, passages and caselets are newly written on the same themes, and each solution tells you which kind it is.</p>
       <div class="mockgrid">${xc.join('')}</div>`;
     $app.innerHTML = nav() + `<div class="wrap" style="padding-bottom:26px">${xatBlock}</div>
@@ -108,7 +125,7 @@
       <div class="facts"><span>60 minutes total</span><span>+1 correct · −0.25 wrong</span><span>No sectional time limit (official mode)</span><span>Optional sectional-timer practice mode</span><span>Instant analysis &amp; solutions</span></div>
     </div></section>
     <div class="wrap">
-      ${storageOK ? '' : '<div class="band b3" style="margin-top:18px">Your browser is blocking storage (private mode?). Mocks work, but results are lost when you close this tab.</div>'}${(() => { const al = LS.get('snap26_attempts', {}); const xs = Object.keys(al).filter(k => !isX(k)).flatMap(k => al[k]); if (!xs.length) return ''; const best = Math.max(...xs.map(a => a.score)); const avg = xs.reduce((s, a) => s + a.score, 0) / xs.length; return `<a class="card" href="#/dashboard" style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;text-decoration:none;color:inherit;gap:12px;flex-wrap:wrap"><div><b style="font-family:var(--head)">Your overall performance</b><div class="small muted">${xs.length} attempt${xs.length > 1 ? 's' : ''} · average ${avg.toFixed(2)} · best ${best.toFixed(2)} / 60</div></div><span class="btn">Open dashboard →</span></a>`; })()}<div class="section-title"><h2>SNAP 2026 mocks</h2><span class="muted small">Progress is saved in this browser</span></div>
+      ${storageOK ? '' : '<div class="band b3" style="margin-top:18px">Your browser is blocking storage (private mode?). Mocks work, but results are lost when you close this tab.</div>'}${(() => { const al = LS.get('snap26_attempts', {}); const xs = Object.keys(al).filter(k => +k <= 100).flatMap(k => al[k]); if (!xs.length) return ''; const best = Math.max(...xs.map(a => a.score)); const avg = xs.reduce((s, a) => s + a.score, 0) / xs.length; return `<a class="card" href="#/dashboard" style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;text-decoration:none;color:inherit;gap:12px;flex-wrap:wrap"><div><b style="font-family:var(--head)">Your overall performance</b><div class="small muted">${xs.length} attempt${xs.length > 1 ? 's' : ''} · average ${avg.toFixed(2)} · best ${best.toFixed(2)} / 60</div></div><span class="btn">Open dashboard →</span></a>`; })()}<div class="section-title"><h2>SNAP 2026 mocks</h2><span class="muted small">Progress is saved in this browser</span></div>
       <div class="mockgrid">${cards.join('')}</div>
       <div class="section-title"><h2>What Tests 1 &amp; 2 looked like</h2><span class="muted small">Compiled from student-feedback analyses</span></div>
       <div class="insight">
@@ -122,7 +139,7 @@
 
   /* ---------------- instructions ---------------- */
   function instructions(id) {
-    if (!validId(id)) return home(); const X = isX(id), SM = secMin(id);
+    if (!validId(id)) return home(); const X = isX(id), Z = isQ(id), SM = secMin(id);
     const live = LS.get(liveKey(id), null);
     if (live) { location.hash = '#/test/' + id; return; }
     const savedName = LS.get('snap26_name', '');
@@ -131,23 +148,23 @@
       <h2>${nameOf(id)} · General Instructions</h2>
       <p class="muted">Please read the instructions carefully before starting.</p>
       <ol>
-        ${X ? '<li>The paper has <b>75 multiple-choice questions</b> with five options each: Verbal &amp; Logical Ability (26), Decision Making (21) and Quantitative Ability &amp; DI (28). It covers Part 1 of XAT. The separate 10-minute GK part is not included.</li>' : '<li>The test has <b>60 multiple-choice questions</b> in four sections: General English (10), Quantitative, DI &amp; DS (20), Analytical &amp; Logical Reasoning (20) and Ethics, Morality &amp; Values (10).</li>'}
-        <li>Total duration is <b>${X ? 170 : 60} minutes</b>. The countdown timer at the top shows the time left. The test is submitted automatically when it reaches zero.</li>
-        <li>Each correct answer earns <b>+1</b> and each wrong answer costs <b>−0.25</b>. ${X ? 'You may leave <b>8 questions</b> blank. Each blank after that costs <b>−0.10</b>.' : 'Unanswered questions score 0.'}</li>
+        ${Z ? '<li>This sectional has <b>28 multiple-choice questions</b> with five options each: 19 Quant questions followed by 3 Data Interpretation sets of 3 questions.</li><li>No calculator is allowed in XAT, so do not use one here.</li>' : X ? '<li>The paper has <b>75 multiple-choice questions</b> with five options each: Verbal &amp; Logical Ability (26), Decision Making (21) and Quantitative Ability &amp; DI (28). It covers Part 1 of XAT. The separate 10-minute GK part is not included.</li>' : '<li>The test has <b>60 multiple-choice questions</b> in four sections: General English (10), Quantitative, DI &amp; DS (20), Analytical &amp; Logical Reasoning (20) and Ethics, Morality &amp; Values (10).</li>'}
+        <li>Total duration is <b>${Z ? QS_MIN : X ? 170 : 60} minutes</b>. The countdown timer at the top shows the time left. The test is submitted automatically when it reaches zero.</li>
+        <li>Each correct answer earns <b>+1</b> and each wrong answer costs <b>−0.25</b>. ${X || Z ? 'You may leave <b>8 questions</b> blank. Each blank after that costs <b>−0.10</b>.' : 'Unanswered questions score 0.'}</li>
         <li>Click an option, then click <b>Save &amp; Next</b> to save it. If you move to another question without saving, your selection is <b>not</b> recorded, just as in the real exam.</li>
         <li><b>Mark for Review &amp; Next</b> saves the selected option and flags the question. Questions that are answered and marked for review <b>are evaluated</b>.</li>
-        <li>Use the section tabs and the question palette to move freely between questions (in official mode).</li>
+        <li>${Z ? 'Use the question palette to move freely between questions.' : 'Use the section tabs and the question palette to move freely between questions (in official mode).'}</li>
       </ol>
       <div class="legend">
         <div><span class="q nv">1</span> Not visited</div><div><span class="q na">2</span> Not answered</div>
         <div><span class="q an">3</span> Answered</div><div><span class="q mr">4</span> Marked for review</div>
         <div><span class="q am">5</span> Answered &amp; marked (will be evaluated)</div>
       </div>
-      <h3 style="margin-top:18px">Choose timing mode</h3>
+      ${Z ? '<div style="height:18px"></div>' : `<h3 style="margin-top:18px">Choose timing mode</h3>
       <div class="modes">
         <div class="mode sel" data-m="official"><h4>Official ${X ? 'XAT' : 'SNAP'} mode</h4><div class="small muted">One ${X ? 170 : 60}-minute timer and no sectional time limit, ${X ? 'as in XAT Part 1' : 'exactly like SNAP 2026'}. Attempt sections in any order and switch freely. Time spent per section is still tracked.</div></div>
         <div class="mode" data-m="sectional"><h4>Sectional-timer practice</h4><div class="small muted">Fixed time per section: ${Object.keys(SM).map(k => k + ' ' + SM[k]).join(' · ')} minutes. Sections open in order and lock when their time ends. Use this to build time discipline.</div></div>
-      </div>
+      </div>`}
       <label class="small muted" for="nm">Candidate name</label><br><input id="nm" type="text" value="${esc(savedName)}" placeholder="Your name" maxlength="40">
       <p style="margin-top:16px"><label><input type="checkbox" id="agree"> I have read and understood the instructions.</label></p>
       <button class="btn green" id="go" disabled>I am ready to begin</button>
@@ -189,7 +206,7 @@
     const Qo = () => S().questions[st.q];
 
     $app.innerHTML = `<div class="exam">
-      <div class="ex-top"><div class="title">${isX(id) ? '' : 'SNAP 2026 · '}${nameOf(id)} <span class="pill" style="margin-left:6px">${st.mode === 'official' ? 'Official mode' : 'Sectional timers'}</span></div>
+      <div class="ex-top"><div class="title">${id > 100 ? '' : 'SNAP 2026 · '}${nameOf(id)}${isQ(id) ? '' : ` <span class="pill" style="margin-left:6px">${st.mode === 'official' ? 'Official mode' : 'Sectional timers'}</span>`}</div>
         <div style="display:flex;gap:10px;align-items:center"><span class="small" style="color:#cfe0f3">Time left</span><span class="timer" id="tm">--:--</span>
         <button class="btn ghost paltoggle" id="pt" style="padding:6px 10px;background:#fff">☰ Palette</button></div></div>
       <div class="ex-sub"><div class="tabs" id="tabs"></div><div class="sectime" id="sct"></div></div>
@@ -295,7 +312,7 @@
         $('sct').innerHTML = `Section time left: <b>${fmt(Math.max(0, st.secEnd - now))}</b>`;
         left = Math.min(left, st.sec === m.sections.length - 1 ? st.secEnd - now : left);
       } else {
-        $('sct').innerHTML = `Time in this section: <b>${fmt(st.secTime[st.sec])}</b>`;
+        $('sct').innerHTML = isQ(id) ? '' : `Time in this section: <b>${fmt(st.secTime[st.sec])}</b>`;
       }
       const tm = $('tm'); if (!tm) return;
       tm.textContent = fmt(left); tm.classList.toggle('low', left < 5 * 60000);
@@ -319,7 +336,7 @@
       return { name: s.name, short: s.short, n: s.questions.length, c, w, u, score: c - 0.25 * w };
     });
     const t = sec.reduce((o, s) => ({ c: o.c + s.c, w: o.w + s.w, u: o.u + s.u }), { c: 0, w: 0, u: 0 });
-    const pen = m.exam === 'xat' ? Math.max(0, t.u - 8) * 0.1 : 0;                // XAT: −0.10 for each blank after 8
+    const pen = m.exam ? Math.max(0, t.u - 8) * 0.1 : 0;                // XAT: −0.10 for each blank after 8
     return { sec, ...t, pen, score: Math.round((t.c - 0.25 * t.w - pen) * 100) / 100 };
   }
   function band(score) {
@@ -334,8 +351,9 @@
     const at = attemptsOf(id)[idx]; if (!at) return home();
     let m; try { m = await loadMock(id); } catch (e) { $app.innerHTML = nav() + '<div class="wrap"><p>Could not load this mock. Check your connection and refresh.</p></div>'; return; } const r = evaluate(m, at.ans);
     const att = r.c + r.w, acc = att ? Math.round(100 * r.c / att) : 0;
-    const X = isX(id), [bc, bt] = X ? ['', ''] : band(r.score), G = X ? XAT_GOOD : BENCH;
-    const yrs = {}; if (X) m.sections.forEach((s, i) => s.questions.forEach((q, j) => { const y = yrs[q.year] = yrs[q.year] || { n: 0, c: 0, w: 0 }; y.n++; const a = at.ans[i][j]; if (a != null) (a === q.ans ? y.c++ : y.w++); }));
+    const Z = isQ(id), X = isX(id) || Z, [bc, bt] = X ? ['', ''] : band(r.score), G = X ? XAT_GOOD : BENCH;
+    const lv = {}; if (Z) m.sections.forEach((s, i) => s.questions.forEach((q, j) => { const t = lv[q.level] = lv[q.level] || { n: 0, c: 0, w: 0, time: 0 }; t.n++; t.time += at.qTime[i][j]; const a = at.ans[i][j]; if (a != null) (a === q.ans ? t.c++ : t.w++); }));
+    const yrs = {}; if (isX(id)) m.sections.forEach((s, i) => s.questions.forEach((q, j) => { const y = yrs[q.year] = yrs[q.year] || { n: 0, c: 0, w: 0 }; y.n++; const a = at.ans[i][j]; if (a != null) (a === q.ans ? y.c++ : y.w++); }));
     // topic analysis
     const topics = {};
     m.sections.forEach((s, i) => s.questions.forEach((q, j) => {
@@ -348,7 +366,7 @@
     m.sections.forEach((s, i) => s.questions.forEach((q, j) => { if (at.qTime[i][j] > (X ? 240000 : 120000)) slow.push({ s: s.short, i, j, t: at.qTime[i][j], ok: at.ans[i][j] === q.ans }); }));
     slow.sort((a, b) => b.t - a.t);
     $app.innerHTML = nav() + `<section class="res-hero"><div class="wrap">
-      <span class="pill" style="background:#ffffff22;color:#fff">${nameOf(id)} · attempt ${idx + 1} · ${at.mode === 'official' ? 'Official mode' : 'Sectional timers'}</span>
+      <span class="pill" style="background:#ffffff22;color:#fff">${nameOf(id)} · attempt ${idx + 1}${Z ? '' : at.mode === 'official' ? ' · Official mode' : ' · Sectional timers'}</span>
       <h1 style="margin-top:10px">Score: ${r.score.toFixed(2)} / ${maxOf(id)}</h1>
       <div class="kpis">
         <div class="kpi"><b>${att}</b><small>Attempted</small></div><div class="kpi"><b>${r.c}</b><small>Correct (+${r.c})</small></div>
@@ -356,7 +374,7 @@
         <div class="kpi"><b>${acc}%</b><small>Accuracy</small></div><div class="kpi"><b>${fmt(at.dur)}</b><small>Time used</small></div>
       </div></div></section>
     <div class="wrap">
-      ${X ? `<div class="card" style="margin-top:18px"><h3>Performance by XAT year</h3><p class="small muted">Which year's questions you got right in this paper.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Paper</th><th>Qs</th><th>Correct</th><th>Wrong</th><th>Left</th><th>Correct %</th></tr>${Object.keys(yrs).sort().reverse().map(y => { const t = yrs[y]; return `<tr><td><b>XAT ${y}</b></td><td>${t.n}</td><td style="color:var(--green)">${t.c}</td><td style="color:var(--red)">${t.w}</td><td>${t.n - t.c - t.w}</td><td>${Math.round(100 * t.c / t.n)}%</td></tr>`; }).join('')}</table></div></div>` : `<div class="band ${bc}" style="margin-top:18px">${bt} <span class="small" style="font-weight:400">(Indicative only, based on coaching institutes' early analyses, not official cut-offs.)</span></div>`}
+      ${Z ? `<div class="card" style="margin-top:18px"><h3>Performance by difficulty</h3><p class="small muted">In XAT, secure the moderate questions first and choose the difficult ones carefully.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Level</th><th>Qs</th><th>Correct</th><th>Wrong</th><th>Left</th><th>Avg time</th></tr>${['M', 'D'].filter(k => lv[k]).map(k => { const t = lv[k]; return `<tr><td><b>${{ M: 'Moderate', D: 'Difficult' }[k]}</b></td><td>${t.n}</td><td style="color:var(--green)">${t.c}</td><td style="color:var(--red)">${t.w}</td><td>${t.n - t.c - t.w}</td><td>${Math.round(t.time / t.n / 1000)}s</td></tr>`; }).join('')}</table></div></div>` : X ? `<div class="card" style="margin-top:18px"><h3>Performance by XAT year</h3><p class="small muted">Which year's questions you got right in this paper.</p><div style="overflow-x:auto"><table class="tbl"><tr><th>Paper</th><th>Qs</th><th>Correct</th><th>Wrong</th><th>Left</th><th>Correct %</th></tr>${Object.keys(yrs).sort().reverse().map(y => { const t = yrs[y]; return `<tr><td><b>XAT ${y}</b></td><td>${t.n}</td><td style="color:var(--green)">${t.c}</td><td style="color:var(--red)">${t.w}</td><td>${t.n - t.c - t.w}</td><td>${Math.round(100 * t.c / t.n)}%</td></tr>`; }).join('')}</table></div></div>` : `<div class="band ${bc}" style="margin-top:18px">${bt} <span class="small" style="font-weight:400">(Indicative only, based on coaching institutes' early analyses, not official cut-offs.)</span></div>`}
       <div class="grid2">
         <div class="card"><h3>Section-wise performance</h3><table class="tbl"><tr><th>Section</th><th>Score</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Accuracy</th><th>Time</th></tr>
           ${r.sec.map((s, i) => { const a = s.c + s.w; return `<tr><td>${esc(s.name)}</td><td><b>${s.score.toFixed(2)}</b>/${s.n}</td><td>${a}</td><td style="color:var(--green)">${s.c}</td><td style="color:var(--red)">${s.w}</td><td>${a ? Math.round(100 * s.c / a) : 0}%</td><td>${mins(at.secTime[i])}</td></tr>`; }).join('')}
@@ -442,11 +460,20 @@
       <h3 style="margin-top:18px">Correct by XAT year</h3><div class="chips">${Object.keys(yrs).sort().reverse().map(y => `<span class="chip">XAT ${y} · ${yrs[y].c}/${yrs[y].n}</span>`).join('')}</div>
       <h3 style="margin-top:18px">Focus next on</h3><div class="chips">${weak.map(t => `<span class="chip" style="background:#fdeaea">${esc(t.name)} (${t.sec}) · ${t.c}/${t.n}</span>`).join('')}</div></div>`;
   }
+  async function quantPanel(qa) {
+    if (!qa.length) return '';
+    const M = {}; for (const id of new Set(qa.map(a => a.mock))) { try { M[id] = await loadMock(id); } catch (e) {} }
+    const tp = {}, rows = qa.filter(a => M[a.mock]);
+    rows.forEach(a => { a.r = evaluate(M[a.mock], a.ans); M[a.mock].sections.forEach((s, i) => s.questions.forEach((q, j) => { const t = tp[q.grp] = tp[q.grp] || { name: q.grp, n: 0, c: 0 }; t.n++; t.c += a.ans[i][j] === q.ans ? 1 : 0; })); });
+    const tl = Object.values(tp).sort((x, y) => x.c / x.n - y.c / y.n);
+    return `<div class="card" style="margin-top:18px"><h3>XAT Quant sectionals</h3><div style="overflow-x:auto"><table class="tbl"><tr><th>Date</th><th>Test</th><th>Score</th><th>Correct</th><th>Wrong</th><th>Time</th><th></th></tr>${rows.slice().reverse().map(a => `<tr><td>${new Date(a.at).toLocaleDateString()}</td><td>Sectional ${a.mock - 200}</td><td><b>${a.r.score.toFixed(2)}</b>/28</td><td style="color:var(--green)">${a.r.c}</td><td style="color:var(--red)">${a.r.w}</td><td>${mins(a.dur)}</td><td><a href="#/result/${a.mock}/${a.idx}">Analysis</a> · <a href="#/solutions/${a.mock}/${a.idx}">Solutions</a></td></tr>`).join('')}</table></div>
+      <h3 style="margin-top:18px">Correct by topic, weakest first</h3><div class="chips">${tl.map(t => `<span class="chip"${t.c / t.n < 0.5 ? ' style="background:#fdeaea"' : ''}>${esc(t.name)} · ${t.c}/${t.n}</span>`).join('')}</div></div>`;
+  }
   async function dashboard() {
-    const every = allAttempts(), at = every.filter(a => !isX(a.mock)), xa = every.filter(a => isX(a.mock));
-    const xp = await xatPanel(xa);
+    const every = allAttempts(), at = every.filter(a => a.mock <= 100), xa = every.filter(a => isX(a.mock));
+    const xp = await quantPanel(every.filter(a => isQ(a.mock))) + await xatPanel(xa);
     if (!at.length) {
-      $app.innerHTML = nav() + `<div class="wrap">${xp}<div class="card" style="margin-top:28px;text-align:center;padding:40px"><h2>No ${xa.length ? 'SNAP ' : ''}attempts yet</h2><p class="muted">Take any full mock. Your scores, section trends and weak topics will build up here automatically.</p><a class="btn" href="#/instructions/1">Start Mock 1</a>
+      $app.innerHTML = nav() + `<div class="wrap">${xp}<div class="card" style="margin-top:28px;text-align:center;padding:40px"><h2>No ${xp ? 'SNAP ' : ''}attempts yet</h2><p class="muted">Take any full mock. Your scores, section trends and weak topics will build up here automatically.</p><a class="btn" href="#/instructions/1">Start Mock 1</a>
         <p class="small muted" style="margin-top:22px">Moving from another device? <label for="rs" style="color:var(--brand2);text-decoration:underline;cursor:pointer">Restore a backup file</label><input type="file" id="rs" accept=".json,application/json" hidden></p></div></div>` + foot();
       bindRestore(); return;
     }
